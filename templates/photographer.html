@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ photographer.name }} | Pixora{% endblock %}
+{% block content %}
+<section class="profile">
+  <div class="profile-image-wrap">{% if photographer.photo %}<img class="profilepic" src="{{ photographer.photo }}" alt="Profile picture of {{ photographer.name }}">{% else %}<div class="profilepic profile-photo-placeholder">{{ photographer.name[:1] }}</div>{% endif %}</div>
+  <div class="profile-info">
+    <p class="eyebrow">PHOTOGRAPHER PROFILE · DEMO</p>
+    <h1>{{ photographer.name }}</h1>
+    <p class="profile-location"><span class="pin">⌖</span> {{ photographer.area }} <span class="meta-dot">·</span> {{ photographer.experience }} experience</p>
+    <p class="profile-rating">★ {% if photographer.reviews %}{{ photographer.rating }}{% else %}New{% endif %} / 5 <span class="muted">({{ photographer.reviews }} {% if photographer.is_registered %}reviews{% else %}sample reviews{% endif %})</span></p>
+    <p>{{ photographer.about }}</p>
+    <div class="profile-actions"><a class="button" href="{{ url_for('book', photographer_id=photographer.id) }}">Check availability & prices →</a><a class="button button-outline" href="https://www.google.com/maps/search/?api=1&query={{ photographer.area|urlencode }}" target="_blank" rel="noopener noreferrer">View location ↗</a></div>
+  </div>
+</section>
+<section class="content-section"><div class="section-heading"><div><p class="eyebrow">A FEW MOMENTS</p><h2>Portfolio</h2></div></div><div class="gallery">{% for photo in photographer.portfolio %}<img src="{{ photo }}" alt="Portfolio photograph" loading="lazy">{% endfor %}</div></section>
+<section class="content-section"><div class="section-heading"><div><p class="eyebrow">WHAT THEY OFFER</p><h2>Services and starting prices</h2></div></div><div class="pricegrid">{% for service, price in photographer.services.items() %}<div class="pricebox"><strong>{{ service }}</strong><span>₹{{ "{:,}".format(price) }}</span></div>{% endfor %}</div></section>
+{% if profile_reviews %}
+<section class="content-section"><div class="section-heading"><div><p class="eyebrow">CUSTOMER EXPERIENCES</p><h2>Reviews</h2></div></div>
+<div class="profile-reviews">{% for review in profile_reviews %}<article class="review-card"><div class="review-card-heading"><strong>{{ review.customer_name }}</strong><span class="review-stars">{% for star in range(review.rating) %}★{% endfor %}{% for star in range(5-review.rating) %}☆{% endfor %}</span></div><p>{{ review.description }}</p><small>{{ review.created_at[:10] }}</small></article>{% endfor %}</div></section>
+{% endif %}
+<p class="hint">The map link opens a search for the listed city, not an exact studio address.</p>
+{% endblock %}

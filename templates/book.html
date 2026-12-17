@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="booking-page">
+  <div class="booking-main">
+    <p class="eyebrow">BOOK A SESSION</p>
+    <h1>{{ photographer.name }}</h1>
+    <p>Select an available slot, service and event location.</p>
+    <form class="form booking-form" method="post">
+  <label>Your name<input value="{{ session.get('name') }}" readonly></label>
+  <label>Email address<input type="email" value="{{ session.get('email') }}" readonly></label>
+  <label>Phone number<input name="customer_phone" required></label>
+  <label>Photography service
+    <select name="service" id="service" required>
+      <option value="">Choose a service</option>
+      {% for service, price in photographer.services.items() %}
+        <option value="{{ service }}" data-price="{{ price }}">{{ service }} – ₹{{ "{:,}".format(price) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p class="price-preview" id="price-preview">Choose a service to see its total price.</p>
+<div class="booking-slot-section"><div class="booking-slot-heading"><span class="booking-slot-icon">▦</span><div><strong>Choose your session time</strong><small>Select one available date and time below.</small></div></div>
+    <div class="booking-slot-grid" id="booking-slot-grid">
+      {% for slot in slots %}
+        <label class="booking-slot-card"><input type="radio" name="slot_choice" value="{{ slot.date }}|{{ slot.start }}" data-date="{{ slot.date }}" data-start="{{ slot.start }}" data-end="{{ slot.end }}" required><span class="booking-slot-date"><strong>{{ slot.date[8:10] }}</strong><span>{{ slot.date[5:7] }}/{{ slot.date[:4] }}</span></span><span class="booking-slot-info"><b>{{ slot.date }}</b><small>STARTS {{ slot.start }} · ENDS {{ slot.end }}</small></span><span class="booking-slot-check">✓</span></label>
+      {% else %}<div class="booking-slot-empty"><strong>No open sessions right now</strong><p>Please check back later or contact the photographer.</p></div>{% endfor %}
+    </div>
+    <p class="booking-slot-selected" id="booking-slot-selected">No session selected yet.</p>
+    <div class="booking-guidance"><div class="booking-guidance-item"><strong>📅 Pick a date</strong><span>Choose a date that fits your event schedule.</span></div><div class="booking-guidance-item"><strong>⏰ Check the timing</strong><span>Start and end times are shown on every slot.</span></div><div class="booking-guidance-item"><strong>✓ One slot, one booking</strong><span>Available sessions are reserved once your booking is confirmed.</span></div></div>
+  </div>
+  <input type="hidden" name="date" id="date">
+  <input type="hidden" name="start" id="start">
+  <label>Where should the session happen?
+    <select name="venue_type" required>
+      <option value="">Choose location type</option>
+      <option value="Photographer visits customer">Photographer visits my location</option>
+      <option value="Customer visits photographer studio">I will visit the photographer's studio</option>
+    </select>
+  </label>
+  <label>Event address / studio location<input name="event_address" required placeholder="Enter full address"></label>
+  <label>Event details<textarea name="event_notes" rows="3" placeholder="Occasion, expected duration, special requests..."></textarea></label>
+  <button type="submit">Confirm booking</button>
+    </form>
+  </div>
+  <aside class="booking-visual" aria-label="Pixora photography highlights">
+    <div class="booking-visual-image booking-visual-main">
+      <span class="booking-image-tag">YOUR STORY, BEAUTIFULLY TOLD</span>
+    </div>
+    <div class="booking-visual-bottom">
+      <div class="booking-visual-image booking-visual-small"></div>
+      <div class="booking-visual-note">
+        <span class="booking-note-icon">✦</span>
+        <p class="booking-note-title">Make every moment</p>
+        <p class="booking-note-script">picture perfect.</p>
+        <span class="booking-note-caption">Find your style. Choose your moment. We'll capture the memories.</span>
+      </div>
+    </div>
+    <div class="booking-visual-footer"><span>PIXORA</span><span>PHOTOGRAPHY · MOMENTS · MEMORIES</span></div>
+  </aside>
+</div>
+<script>
+const service = document.getElementById("service");
+const preview = document.getElementById("price-preview");
+service.addEventListener("change", () => {
+  const option = service.options[service.selectedIndex];
+  if (option.dataset.price) {
+    const total = Number(option.dataset.price);
+    preview.textContent = "Total price: ₹" + total.toLocaleString("en-IN");
+  } else {
+    preview.textContent = "Choose a service to see its total price.";
+  }
+});
+document.querySelectorAll('input[name="slot_choice"]').forEach(input => input.addEventListener("change", function () {
+  document.getElementById("date").value = this.dataset.date || "";
+  document.getElementById("start").value = this.dataset.start || "";
+  const selected = document.getElementById("booking-slot-selected");
+  selected.textContent = `Selected: ${this.dataset.date} · ${this.dataset.start}–${this.dataset.end}`;
+}));
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ account_type }} Login | Pixora{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <a class="textlink" href="{{ url_for('login_choice') }}">← Back to account selection</a>
+  <div class="auth-form-card">
+    <p class="eyebrow">Pixora ACCOUNT</p><h1>{{ account_type }} Login</h1>
+    <p class="auth-intro">Enter your email address and password to access your account.</p>
+    <form class="form auth-form" method="post">
+      <label>Email address<input type="email" name="email" autocomplete="username" required placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+      <button type="submit">Login →</button>
+    </form>
+    {% if account_type == 'Customer' %}
+      <p class="auth-foot">Don't have an account? <a href="{{ url_for('customer_register') }}">Create one</a></p>
+    {% else %}
+      <p class="auth-foot">New photographer? <a href="{{ url_for('photographer_register') }}">Create an account</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

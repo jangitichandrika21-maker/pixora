@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Leave Feedback | Pixora{% endblock %}
+{% block content %}
+<section class="successpanel">
+  <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
+  <h1>Review your photographer</h1>
+  <p>Booking: <strong>CM-{{ "%05d"|format(booking.id) }}</strong> · {{ booking.photographer_name }}</p>
+  <p>{{ booking.service }} · {{ booking.slot_date }}</p>
+  <form method="post" class="form feedback-form">
+    <label>Your rating</label>
+    <div class="star-rating" role="radiogroup" aria-label="Rating out of five stars">
+      {% for value in range(5, 0, -1) %}
+      <input type="radio" id="rating-{{ value }}" name="rating" value="{{ value }}" required>
+      <label for="rating-{{ value }}" title="{{ value }} out of 5 stars">★</label>
+      {% endfor %}
+    </div>
+    <label for="description">Your review</label>
+    <textarea id="description" name="description" rows="5" maxlength="1500" placeholder="Describe your experience with the photographer..." required></textarea>
+    <button type="submit">Send feedback</button>
+  </form>
+</section>
+{% endblock %}

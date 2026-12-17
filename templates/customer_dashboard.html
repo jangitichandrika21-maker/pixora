@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard | Pixora{% endblock %}
+{% block content %}
+<p class="eyebrow">YOUR Pixora ACCOUNT</p><h1>Welcome, {{ session.get('name') }}!</h1>
+<p>Discover photographers and keep track of your bookings here.</p>
+<a class="button" href="{{ url_for('home', mode='all') }}">Explore photographers →</a>
+<section class="panel" style="margin-top:24px"><h2>Notifications</h2>
+{% for n in notifications %}<article class="notification-item"><div class="notification-copy"><strong>{{ n.title }}</strong><p>{{ n.message }}</p><small>{{ n.created_at }}</small></div><form method="post" action="{{ url_for('delete_notification', notification_id=n.id) }}" onsubmit="return confirm('Delete this notification?')"><button type="submit" class="notification-delete" aria-label="Delete notification">Delete</button></form></article>{% else %}<p>No notifications yet.</p>{% endfor %}</section>
+<section class="panel" style="margin-top:24px"><h2>My bookings</h2>
+{% for b in bookings %}<article class="booking-card"><p><strong>CM-{{ "%05d"|format(b.id) }}</strong> · {{ b.photographer_name }} · {{ b.service }}</p><p>{{ b.date }} at {{ b.start }}–{{ b.end }}</p><p>Total: ₹{{ "{:,}".format(b.price) }} · Advance shown for demo: ₹{{ "{:,}".format(b.advance_amount) }} ({{ b.advance_percentage }}%)</p><p>Payment: {{ b.payment_status }} · Booking: {{ b.status }}</p>
+<p><strong>Photographer contact:</strong> {% set phone = photographer_contacts.get(b.photographer_id, '') %}{% if phone %}<a href="tel:{{ phone }}">{{ phone }}</a>{% else %}Contact number not provided{% endif %}</p>
+{% if b.status == 'Completed' and b.id not in reviewed_ids %}<a class="button" href="{{ url_for('booking_feedback', booking_id=b.id) }}">Give feedback</a>{% elif b.id in reviewed_ids %}<p class="hint">✓ Feedback submitted</p>{% endif %}
+{% if b.status != 'Cancelled' and b.status != 'Completed' %}<form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}" onsubmit="return confirm('Cancel this booking?')"><button type="submit" class="button-danger">Cancel booking</button></form>{% endif %}</article>
+{% else %}<p>You have no bookings yet. Book a photographer to see it here.</p>{% endfor %}</section>
+<section class="panel" id="feedback-given" style="margin-top:24px"><h2>Feedback I have given</h2>
+{% for review in customer_feedback %}<article class="booking-card"><p><strong>{{ review.photographer_name or 'Photographer review' }}</strong> · <span class="review-stars">{% for star in range(review.rating) %}★{% endfor %}{% for star in range(5-review.rating) %}☆{% endfor %}</span> ({{ review.rating }}/5)</p><p>{{ review.description }}</p><small>Booking CM-{{ "%05d"|format(review.booking_id) }} · {{ review.created_at }}</small><form method="post" action="{{ url_for('hide_customer_feedback', feedback_id=review.id) }}" onsubmit="return confirm('Remove this feedback from your dashboard?')"><button class="button-danger" type="submit">Delete from my dashboard</button></form></article>
+{% else %}<p>You have not submitted any feedback yet.</p>{% endfor %}</section>
+{% endblock %}

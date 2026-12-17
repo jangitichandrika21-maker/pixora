@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="successpanel">
+  <p class="eyebrow">BOOKING REQUEST CREATED</p>
+  <h1>Your booking request has been received.</h1>
+  <p>Booking reference: <strong>CM-{{ "%05d"|format(booking.id) }}</strong></p>
+  <p>Photographer: {{ booking.photographer_name }}</p>
+  <p>Service: {{ booking.service }}</p>
+  <p>Date and time: {{ booking.date }} · {{ booking.start }}–{{ booking.end }}</p>
+  <p>Venue: {{ booking.venue_type }}</p>
+  <p>Address: {{ booking.event_address }}</p>
+  <h2>Total price: ₹{{ "{:,}".format(booking.price) }}</h2>
+  <section class="panel">
+    <h2>Advance amount (demo only)</h2>
+    <p>Illustrative advance amount: <strong>₹{{ "{:,}".format(booking.advance_amount) }}</strong> ({{ booking.advance_percentage }}% of total price).</p>
+    <p class="hint">This is a demonstration project. No online or offline payment is required or collected.</p>
+  </section>
+  <p><strong>Payment:</strong> Not collected — demo project</p>
+  <p><strong>Booking status:</strong> {{ booking.status }}</p>
+  <p class="hint">A booking notification has been saved for you and the photographer. Email/SMS notifications are temporarily disabled.</p>
+  <section class="panel">
+    <h2>Photographer contact</h2>
+    <p>Phone number: {% if photographer.phone %}<a href="tel:{{ photographer.phone }}">{{ photographer.phone }}</a>{% else %}Not provided by the photographer{% endif %}</p>
+  </section>
+  <p class="hint">The photographer can mark the booking as completed after the service. You can then submit your star rating and review from your dashboard.</p>
+  <a class="button" href="{{ url_for('customer_dashboard') }}">View my bookings</a>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211b2d">
+  <title>{% block title %}Pixora | Find your photographer{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% if session.get('role') == 'customer' %}{{ url_for('home', mode='all') }}{% elif session.get('role') == 'photographer' %}{{ url_for('photographer_dashboard', photographer_id=session.get('photographer_id')) }}{% else %}{{ url_for('index') }}{% endif %}"><span class="brand-mark">P</span><span class="brand-word">pixora</span></a>
+    <nav>
+      {% if session.get('role') == 'customer' %}
+        <a href="{{ url_for('home') }}">Discover photographers</a>
+        <a href="{{ url_for('customer_dashboard') }}">My dashboard</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+      {% elif session.get('role') == 'photographer' %}
+        <a href="{{ url_for('photographer_dashboard', photographer_id=session.get('photographer_id')) }}">My dashboard</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a href="{{ url_for('login_choice') }}">Login</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer><strong>pixora</strong><span>Every moment deserves to be remembered.</span></footer>
+  <script>
+  // Preserve the current dashboard position after POST actions (save/delete/update).
+  (function () {
+    const key = 'PixoraRestoreScrollY';
+    document.addEventListener('submit', function (event) {
+      if (event.target && event.target.tagName === 'FORM') {
+        try { sessionStorage.setItem(key, String(window.scrollY || 0)); } catch (_) {}
+      }
+    }, true);
+    window.addEventListener('pageshow', function () {
+      try {
+        const saved = sessionStorage.getItem(key);
+        if (saved !== null) {
+          sessionStorage.removeItem(key);
+          const y = Number(saved);
+          if (Number.isFinite(y)) requestAnimationFrame(() => window.scrollTo(0, y));
+        }
+      } catch (_) {}
+    });
+  })();
+  </script>
+</body>
+</html>

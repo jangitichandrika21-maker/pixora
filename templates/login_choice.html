@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Choose Login | Pixora{% endblock %}
+{% block content %}
+<section class="auth-hero">
+  <p class="eyebrow">WELCOME TO Pixora</p>
+  <h1>Every moment deserves to be remembered.</h1>
+  <p>Choose how you want to continue.</p>
+</section>
+<section class="auth-options">
+  <article class="auth-card">
+    <div class="auth-symbol">📷</div><p class="eyebrow">BOOK YOUR NEXT MOMENT</p>
+    <h2>Customer Login</h2>
+    <p>Discover photographers, compare services and book a session for your special occasion.</p>
+    <a class="button auth-button" href="{{ url_for('customer_login') }}">Continue as Customer →</a>
+    <p class="auth-foot">New here? <a href="{{ url_for('customer_register') }}">Create a customer account</a></p>
+  </article>
+  <article class="auth-card">
+    <div class="auth-symbol">✦</div><p class="eyebrow">MANAGE YOUR PHOTOGRAPHY BUSINESS</p>
+    <h2>Photographer Login</h2>
+    <p>Manage your availability, update service prices and view your customer bookings.</p>
+    <a class="button auth-button" href="{{ url_for('photographer_login') }}">Continue as Photographer →</a>
+    <p class="auth-foot">New photographer? <a href="{{ url_for('photographer_register') }}">Register your account</a></p>
+  </article>
+</section>
+{% endblock %}

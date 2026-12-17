@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Photographer Dashboard | Pixora{% endblock %}
+{% block content %}
+<p class="eyebrow">PHOTOGRAPHER CONTROL PANEL</p><h1>{{ photographer.name }}</h1>
+{% if account %}<section class="panel profile-photo-panel"><h2>Profile picture</h2>
+<div class="dashboard-profile-photo">{% if account.photo %}<img src="{{ account.photo }}" alt="Your photographer profile picture">{% else %}<div class="profile-photo-placeholder">Add your photo</div>{% endif %}</div>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('upload_profile_photo', photographer_id=photographer.id) }}" class="form compact profile-photo-form">
+<label>Upload or replace profile picture<input type="file" name="photo" accept="image/png,image/jpeg,image/webp,image/gif" required></label><button type="submit">Upload profile picture</button></form>
+{% if account.photo %}<form method="post" action="{{ url_for('delete_profile_photo', photographer_id=photographer.id) }}" onsubmit="return confirm('Delete your profile picture?')"><button type="submit" class="button-danger">Delete profile picture</button></form>{% endif %}</section>
+<section class="panel"><h2>Edit profile</h2><form method="post" action="{{ url_for('update_photographer_profile', photographer_id=photographer.id) }}" class="form compact">
+<label>Name<input name="name" value="{{ account.name }}" required></label><label>Bio<textarea name="bio" rows="3">{{ account.bio }}</textarea></label><label>Phone<input name="phone" value="{{ account.phone }}"></label><label>Location<input name="location" value="{{ account.location }}"></label><label>Specialization<input name="specialization" value="{{ account.specialization }}"></label><button>Save profile</button></form></section>
+<section class="panel"><h2>My portfolio</h2><form method="post" enctype="multipart/form-data" action="{{ url_for('upload_portfolio', photographer_id=photographer.id) }}" class="form compact"><label>Upload image<input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif" required></label><button>Upload image</button></form><div class="portfolio-grid">{% for image in photographer.portfolio %}<article class="portfolio-item"><a class="portfolio-image-link" href="{{ image }}" target="_blank" rel="noopener"><img src="{{ image }}" alt="Portfolio image" loading="lazy"></a><form method="post" action="{{ url_for('delete_portfolio_image', photographer_id=photographer.id) }}"><input type="hidden" name="image" value="{{ image }}"><button type="submit">Delete image</button></form></article>{% else %}<p>No portfolio images uploaded yet.</p>{% endfor %}</div></section>{% endif %}
+
+<div class="dashboardgrid"><section class="panel"><h2>Manage prices</h2><form method="post" action="{{ url_for('update_prices', photographer_id=photographer.id) }}" class="form compact">{% for service, price in photographer.services.items() %}<label>{{ service }} price (₹)<input type="number" min="0" name="{{ service }}" value="{{ price }}" required></label>{% endfor %}<button>Save prices</button></form></section>
+<section class="panel"><h2>Add available time</h2>
+<form method="post" action="{{ url_for('add_availability', photographer_id=photographer.id) }}" class="form compact availability-form">
+<div class="availability-mode"><label class="mode-choice-label"><input type="radio" name="availability_mode" value="single" checked onchange="toggleAvailabilityMode()"> Single date</label><label class="mode-choice-label"><input type="radio" name="availability_mode" value="recurring" onchange="toggleAvailabilityMode()"> Multiple weekdays</label></div>
+<div id="single-date-fields"><label>Date<input type="date" name="date" required></label></div>
+<div id="recurring-fields" hidden>
+<label for="availability-month">Choose month and year</label>
+<input id="availability-month" type="month" name="availability_month">
+<p class="hint">Select the exact dates you are available in this month.</p>
+<div id="month-calendar" class="month-calendar" aria-label="Select available dates"></div>
+<div id="selected-date-inputs"></div>
+<p id="selected-date-summary" class="selected-date-summary">No dates selected.</p>
+</div>
+<label>Start time<input id="start-time" type="time" name="start" required></label><label>End time<input id="end-time" type="time" name="end" required></label><button type="submit">Save availability</button>
+</form></section></div>
+<section class="panel"><div class="section-heading"><div><p class="eyebrow">YOUR SCHEDULE</p><h2>Availability calendar</h2><p class="section-subtitle">Your saved dates and session timings.</p></div></div>
+<div class="availability-card-grid">{% for slot in photographer.slots %}<article class="availability-card {% if not slot.available %}is-booked{% endif %}">
+<div class="availability-date"><span class="availability-day">{{ slot.day_number }}</span><span class="availability-month-year">{{ slot.month_year }}</span></div>
+<div class="availability-times"><div><span>STARTS</span><strong>{{ slot.start }}</strong></div><div><span>ENDS</span><strong>{{ slot.end }}</strong></div></div>
+<div class="availability-status"><span class="status-dot"></span>{% if slot.available %}Available{% else %}Booked{% endif %}</div>
+</article>{% else %}<div class="empty-state"><h3>No availability added yet</h3><p>Your saved dates will appear here as calendar cards.</p></div>{% endfor %}</div></section>
+<section class="panel"><h2>Notifications</h2>
+{% for n in notifications %}<article class="notification-item"><div class="notification-copy"><strong>{{ n.title }}</strong><p>{{ n.message }}</p><small>{{ n.created_at }}</small></div><form method="post" action="{{ url_for('delete_notification', notification_id=n.id) }}" onsubmit="return confirm('Delete this notification?')"><button type="submit" class="notification-delete" aria-label="Delete notification">Delete</button></form></article>{% else %}<p>No notifications yet.</p>{% endfor %}</section>
+<section class="panel" id="bookings"><h2>Bookings</h2>{% for b in bookings %}<article class="booking-card"><p><strong>CM-{{ "%05d"|format(b.id) }}</strong> · {{ b.customer_name }} · {{ b.service }}</p><p>{{ b.date }} {{ b.start }}–{{ b.end }} · Total ₹{{ "{:,}".format(b.price) }}</p><p>Advance shown for demo: {{ b.advance_percentage }}% (₹{{ "{:,}".format(b.advance_amount) }}) · Payment: {{ b.payment_status }} · Status: {{ b.status }}</p>{% if b.status not in ['Cancelled', 'Completed'] %}<form method="post" action="{{ url_for('complete_booking', booking_id=b.id) }}" style="margin-bottom:10px" onsubmit="return confirm('Mark this booking as completed?')"><button type="submit">Mark as completed</button></form>{% endif %}{% if b.status != 'Cancelled' and b.status != 'Completed' %}<form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}" onsubmit="return confirm('Cancel this booking?')"><button type="submit" class="button-danger">Cancel booking</button></form>{% endif %}{% if b.status == 'Completed' %}<form method="post" action="{{ url_for('hide_completed_booking', booking_id=b.id) }}" onsubmit="return confirm('Remove this completed event from your dashboard?')"><button type="submit" class="button-danger">Delete completed event</button></form>{% endif %}</article>{% else %}<p>No bookings yet.</p>{% endfor %}</section>
+<section class="panel"><h2>Customer feedback & reviews</h2>
+{% for review in reviews %}<article class="booking-card"><p><strong>{{ review.customer_name }}</strong> · <span class="review-stars">{% for star in range(review.rating) %}★{% endfor %}{% for star in range(5-review.rating) %}☆{% endfor %}</span> ({{ review.rating }}/5)</p><p>{{ review.description }}</p><small>Booking CM-{{ "%05d"|format(review.booking_id) }} · {{ review.created_at }}</small></article>
+{% else %}<p>No customer feedback yet. Reviews submitted after completed bookings will appear here.</p>{% endfor %}</section>
+<script>
+function toggleAvailabilityMode() {
+  const recurring = document.querySelector('input[name="availability_mode"]:checked')?.value === 'recurring';
+  const singleFields = document.getElementById('single-date-fields');
+  const recurringFields = document.getElementById('recurring-fields');
+  singleFields.hidden = recurring;
+  recurringFields.hidden = !recurring;
+  singleFields.querySelector('input').required = !recurring;
+  document.getElementById('availability-month').required = recurring;
+}
+const monthInput = document.getElementById('availability-month');
+const calendar = document.getElementById('month-calendar');
+const selectedInputs = document.getElementById('selected-date-inputs');
+const summary = document.getElementById('selected-date-summary');
+const selectedDates = new Set();
+function updateSelectedDates() {
+  selectedInputs.innerHTML = '';
+  const dates = [...selectedDates].sort();
+  dates.forEach(value => {
+    const input = document.createElement('input');
+    input.type = 'hidden'; input.name = 'selected_dates'; input.value = value;
+    selectedInputs.appendChild(input);
+  });
+  summary.textContent = dates.length ? `${dates.length} date(s) selected: ${dates.join(', ')}` : 'No dates selected.';
+}
+function renderMonthCalendar() {
+  if (!monthInput.value) { calendar.innerHTML = ''; return; }
+  const [year, month] = monthInput.value.split('-').map(Number);
+  const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+  const count = new Date(year, month, 0).getDate();
+  calendar.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="calendar-weekday">${d}</div>`).join('');
+  for (let i=0; i<offset; i++) calendar.insertAdjacentHTML('beforeend','<span class="calendar-empty"></span>');
+  for (let day=1; day<=count; day++) {
+    const value = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const button = document.createElement('button');
+    button.type='button'; button.className='calendar-day'+(selectedDates.has(value)?' selected':'');
+    button.textContent=day; button.setAttribute('aria-pressed',selectedDates.has(value)?'true':'false');
+    button.addEventListener('click',()=>{ if(selectedDates.has(value)) selectedDates.delete(value); else selectedDates.add(value); renderMonthCalendar(); updateSelectedDates(); });
+    calendar.appendChild(button);
+  }
+  updateSelectedDates();
+}
+monthInput.addEventListener('change',()=>{
+  const prefix=monthInput.value;
+  for(const value of [...selectedDates]) if(!value.startsWith(prefix)) selectedDates.delete(value);
+  renderMonthCalendar();
+});
+</script>
+{% endblock %}

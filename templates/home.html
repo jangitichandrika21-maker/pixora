@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">THE ART OF YOUR EVERY MOMENT</p>
+    <h1>Find someone who sees your story.</h1>
+    <p class="hero-subtitle">Discover photographers for weddings, celebrations, portraits and all the moments worth remembering.</p>
+  </div>
+  <div class="hero-stamp"><span>YOUR</span><strong>STORY</strong><span>IN EVERY FRAME</span><span class="stamp-star">✳</span></div>
+  <form class="search search-panel" method="get">
+    <div class="mode-choice" role="group" aria-label="Choose photographer search type">
+      <label class="mode-option"><input type="radio" name="mode" value="nearby" {% if mode == 'nearby' %}checked{% endif %}><span class="mode-icon">⌖</span><span class="mode-text"><strong>Nearby photographers</strong><small>Find talent in your city</small></span></label>
+      <label class="mode-option"><input type="radio" name="mode" value="all" {% if mode == 'all' %}checked{% endif %}><span class="mode-icon">✧</span><span class="mode-text"><strong>Explore everyone</strong><small>Browse every location</small></span></label>
+    </div>
+    <label class="field-label" for="area">YOUR CITY OR AREA</label>
+    <input id="area" name="area" value="{{ area }}" placeholder="e.g. Anantapur, Hyderabad">
+    <label class="field-label" for="service">PHOTOGRAPHY TYPE</label>
+    <select id="service" name="service" aria-label="Filter by photography service">
+      <option value="">All photography types</option>
+      {% for item in ['Wedding', 'Birthday', 'Engagement', 'Portrait'] %}<option value="{{ item }}" {% if service == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="search-button">Find my photographer <span>→</span></button>
+    <p class="search-help">Nearby search matches the city or area you enter. It does not use GPS or live distance.</p>
+  </form>
+</section>
+<section class="discover-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">A GOOD PLACE TO START</p><h2>{% if mode == 'nearby' %}Photographers near your selected area{% else %}Explore our photographers{% endif %}</h2><p class="section-subtitle">A handpicked-looking demo collection to help you explore the experience.</p></div>
+    <span class="result-count">{{ photographers|length }} {% if photographers|length == 1 %}photographer{% else %}photographers{% endif %}</span>
+  </div>
+  {% if mode == 'nearby' and not area %}
+    <div class="empty-state"><span class="empty-icon">⌖</span><h3>Where are you looking?</h3><p>Enter your city above, or choose “Explore everyone” to browse all sample profiles.</p></div>
+  {% elif not photographers %}
+    <div class="empty-state"><span class="empty-icon">✧</span><h3>No matches just yet</h3><p>Try another city or photography type, or explore everyone.</p><a class="button button-outline" href="{{ url_for('home', mode='all') }}">Explore all photographers</a></div>
+  {% else %}
+    <div class="cards">
+    {% for p in photographers %}
+      <article class="card">
+        <div class="card-photo-wrap">{% if p.photo %}<img class="avatar" src="{{ p.photo }}" alt="Profile picture of {{ p.name }}" loading="lazy">{% else %}<div class="avatar avatar-placeholder" aria-label="No profile picture">{{ p.name[:1] }}</div>{% endif %}<span class="sample-pill">DEMO PROFILE</span></div>
+        <div class="cardbody">
+          <div class="card-title-row"><h3>{{ p.name }}</h3><span class="rating">★ {{ p.rating }}</span></div>
+          <p class="card-meta"><span class="pin">⌖</span> {{ p.area }} <span class="meta-dot">·</span> {{ p.experience }}</p>
+          <p class="review-line">{% if p.is_registered %}{{ p.reviews }} review{% if p.reviews != 1 %}s{% endif %}{% else %}{{ p.reviews }} sample reviews{% endif %}</p>
+          <p class="card-about">{{ p.about }}</p>
+          <p class="availability-tag {% if p.slots|selectattr('available')|list %}available{% else %}unavailable{% endif %}"><span class="status-dot"></span>{% if p.slots|selectattr('available')|list %}Availability listed{% else %}No slots currently listed{% endif %}</p>
+          <div class="card-actions"><a class="button" href="{{ url_for('photographer_detail', photographer_id=p.id) }}">View profile <span>→</span></a><a class="location-link" href="https://www.google.com/maps/search/?api=1&query={{ p.area|urlencode }}" target="_blank" rel="noopener noreferrer">View location ↗</a></div>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  {% endif %}
+</section>
+<p class="hint demo-disclaimer">Demo project: photographer names, ratings, reviews, photos, prices and availability are sample content, not verified real listings. Customer registration and demo photographer login are available.</p>
+{% endblock %}

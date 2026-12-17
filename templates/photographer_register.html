@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Photographer Registration | Pixora{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-form-card">
+<p class="eyebrow">PHOTOGRAPHER REGISTRATION · {% if step == 1 %}STEP 1 OF 3{% else %}STEP 3 OF 3{% endif %}</p>
+{% if step == 1 %}<h1>Create your login</h1><p class="auth-intro">Start by creating your photographer login. You can complete your profile next.</p>
+<form class="form auth-form" method="post"><label>Full name<input name="name" required value="{{ session.get('name','') }}"></label><label>Email address<input type="email" name="email" required></label><label>Create password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label><button type="submit">Continue to profile →</button></form>
+{% else %}<h1>Set up your profile</h1><p class="auth-intro">Tell customers about your photography services and contact details.</p>
+<form class="form auth-form" method="post" enctype="multipart/form-data"><label>Bio<textarea name="bio" rows="3" placeholder="Describe your style and experience"></textarea></label><label>Phone number<input name="phone" type="tel"></label><label>Location<input name="location" required placeholder="City or area"></label><label>Specialization<input name="specialization" required placeholder="Wedding, Portrait, Birthday"></label><button type="submit">Finish registration →</button></form>{% endif %}
+</div></section>{% endblock %}
